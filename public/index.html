@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Counterpoint</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Counterpoint</h1>
+      <p class="tag">Interview notes in, verified evidence out. You make the call.</p>
+    </div>
+    <div class="status">
+      <span id="mode" class="badge">checking…</span>
+      <span id="clock" class="badge muted">0:00</span>
+    </div>
+  </header>
+
+  <nav class="steps">
+    <button data-step="1" class="on">1 · Interviews</button>
+    <button data-step="2" disabled>2 · Review evidence</button>
+    <button data-step="3" disabled>3 · Decide</button>
+  </nav>
+
+  <main>
+    <section id="step1">
+      <div class="row">
+        <div class="col">
+          <h2>Hypotheses</h2>
+          <p class="hint">One per line, as <code>H1: text</code>. Write what you believe, so the agent can look for evidence against it too.</p>
+          <textarea id="hyps" rows="6" spellcheck="false"></textarea>
+        </div>
+        <div class="col">
+          <h2>Interviews</h2>
+          <p class="hint">Transcripts or notes with <code>Q:</code> and <code>A:</code> lines. Paste or add <code>.md</code>/<code>.txt</code> files.</p>
+          <div class="actions">
+            <button id="loadSample" class="secondary">Load synthetic sample (6 interviews)</button>
+            <label class="secondary file">Add files<input id="files" type="file" accept=".md,.txt" multiple hidden></label>
+            <button id="addBlank" class="secondary">Paste one</button>
+          </div>
+          <ul id="ivList" class="ivlist"></ul>
+        </div>
+      </div>
+      <div class="actions end">
+        <span id="err1" class="err"></span>
+        <button id="analyze" class="primary">Analyze interviews</button>
+      </div>
+    </section>
+
+    <section id="step2" hidden>
+      <div id="trace" class="trace"></div>
+      <div class="callout">
+        <strong>Human checkpoint.</strong> The agent found and graded quotes. You decide what they mean.
+        Review at least the cards marked <span class="req">must review</span>: the strongest evidence <em>for</em> and <em>against</em> each hypothesis.
+      </div>
+      <div id="hypCards"></div>
+      <details id="questionsBox"><summary>Interview questions that may have biased answers</summary><ul id="questions"></ul></details>
+      <details id="rejectedBox"><summary>Quotes the model proposed but we could not find in the transcript</summary><ul id="rejected"></ul></details>
+      <div class="actions end">
+        <span id="err2" class="err"></span>
+        <button id="toDecide" class="primary">Continue to decision</button>
+      </div>
+    </section>
+
+    <section id="step3" hidden>
+      <h2>Your decision</h2>
+      <p class="hint">The agent does not decide. It shows the balance; you write the call and your reasoning.</p>
+      <div id="calls"></div>
+      <fieldset id="choice">
+        <legend>Overall</legend>
+      </fieldset>
+      <label class="block">Your reasoning, in your own words
+        <textarea id="rationale" rows="4" placeholder="What convinced you, what you discounted, and what would change your mind."></textarea>
+      </label>
+      <label class="block">Your name (for the memo)
+        <input id="author" type="text" placeholder="Founder">
+      </label>
+      <ul id="gate" class="gate"></ul>
+      <div class="actions end">
+        <button id="writeMemo" class="primary" disabled>Write decision memo</button>
+      </div>
+      <div id="memoBox" hidden>
+        <div class="actions">
+          <button id="dlMemo" class="secondary">Download memo (.md)</button>
+          <button id="dlSession" class="secondary">Download session log (.json)</button>
+        </div>
+        <pre id="memo"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Runs on free models only (Groq free tier or a local Ollama model), or with no model at all. Sample interviews are synthetic.
+  </footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

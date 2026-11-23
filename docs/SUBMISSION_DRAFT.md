@@ -1,0 +1,111 @@
+# Devpost submission draft — Counterpoint
+
+> Fill the `[[…]]` placeholders after the measured runs. Everything else is ready to paste.
+
+**Name:** Counterpoint
+**Tagline (≤ 200 chars):** A customer-discovery agent that turns interview notes into verified evidence, puts the counter-evidence in front of you, and leaves the decision to you.
+
+**Links:** Demo video [[YouTube]] · Try it, no key needed [[static URL]] · Code [[GitHub URL]] · Architecture `docs/ARCHITECTURE.md`
+
+---
+
+## Inspiration
+
+Every founder course says "talk to your customers". We did, for our own projects, and the hard part came after: six transcripts, three hypotheses, and a deadline to decide. We copied quotes into a spreadsheet for an evening, and still made the classic mistake: we counted "that sounds like a great idea!" as validation and forgot the person who said "honestly, I never chase anyone".
+
+AI summaries did not help. They were fluent, they agreed with us, and some quotes in them did not exist. We wanted an agent that does the tedious part — finding and sorting evidence — and makes the thinking part harder to skip.
+
+## What it does
+
+Counterpoint takes interview transcripts (or notes with `Q:` / `A:` lines) and your written hypotheses, and:
+
+1. **Extracts evidence** with a free model: quotes for *and against* each hypothesis.
+2. **Verifies every quote word for word** against what the interviewee said. Invented or paraphrased quotes are rejected and shown to you.
+3. **Grades each quote with visible rules:** specific past behaviour is strong; opinions and "would you…" answers are weak; answers to your own leading questions are flagged; compliments count for nothing.
+4. **Weighs** each hypothesis (for vs against, strongest quote on each side, interviews that never mention it) and asks **challenge questions** that must cite real evidence.
+5. **Human checkpoint 1:** before you can continue, you must review the strongest evidence for AND against every hypothesis — accept, reject, or challenge it with a written reason.
+6. **Human checkpoint 2:** you mark each hypothesis validated / invalidated / unsure and write your decision (persevere, pivot, more interviews) in your own words.
+7. Only then does it write a **decision memo**: your decision first, then the evidence you accepted and challenged, open questions, and better questions for your next interviews.
+
+## How we built it
+
+- Zero-dependency Node.js server and a plain HTML/JS interface; the same `engine/` code runs in Node and in the browser.
+- Free models only, through any OpenAI-compatible endpoint: [[Groq free tier, model X]] for the demo, and Ollama for fully local, open-weight runs. No key at all → a rule-based mode, also available as a static page for judges.
+- The model proposes; code checks. Quote verification, strength grading, scoring and the checkpoint gate are deterministic code with unit tests.
+- Free tiers rate-limit, so the client respects `retry-after`, and any failed call falls back to the rule extractor for that interview instead of failing the run.
+
+## Challenges we ran into
+
+- Models paraphrase "quotes". Exact-match verification against interviewee turns (not the interviewer's) solved trust, at the cost of dropping some useful paraphrases — we show them as rejected rather than hide them.
+- Deciding how much review is enough. Reviewing 40 quotes is the work we wanted to remove; reviewing none is blind trust. We settled on the strongest quote on each side of each hypothesis, plus a written reason for every challenge.
+- Free-tier rate limits during a multi-step run.
+
+## Accomplishments that we're proud of
+
+- An invented quote cannot reach the founder.
+- The founder always sees the strongest counter-evidence before deciding.
+- It works with no model, no key and no server.
+
+## What we learned
+
+[[2–3 honest lessons after the measured runs, e.g. how often the free model's quotes were rejected, which rules misfired.]]
+
+## What's next
+
+Audio-to-transcript with an open-weight speech model, non-English interviews, comparing discovery rounds over time, and exporting evidence to the founder's notes tool.
+
+---
+
+## Human Judgment
+
+| The agent does | The founder decides | Why |
+|---|---|---|
+| Finds and verifies quotes, for and against | Which quotes count, and why (accept / challenge with reason / reject) | Only the founder knows the context: segment, relationship, tone |
+| Grades quote strength with fixed rules and shows the reason | Whether to override that grade (by challenging or rejecting) | Rules are transparent but blunt |
+| Shows the balance and the strongest counter-evidence, asks challenge questions | Validated / invalidated / unsure per hypothesis | A score is not a decision |
+| Drafts the memo and next questions | Persevere, pivot or more interviews — written in their own words | The founder owns the consequences |
+
+The memo cannot be generated until both checkpoints are complete; this is enforced in code (`checkGate`) and tested.
+
+## Time-Saved Report
+
+Task: synthesise 6 interviews against 3 hypotheses and reach a decision with supporting and contradicting quotes.
+
+| | Before (manual, measured) | After (Counterpoint, measured) |
+|---|---|---|
+| Read + extract + tag | [[ ]] min | [[ ]] min (analysis) + [[ ]] min (review) |
+| Decide + write memo | [[ ]] min | [[ ]] min |
+| **Total** | **[[ ]] min** | **[[ ]] min** |
+| Counter-evidence quotes found | [[ ]] | [[ ]] |
+
+Method: `docs/TIME_SAVED_PROTOCOL.md`. Estimate: for a founder running two rounds of ~10 interviews a month, ≈ [[ ]] hours saved a month (estimate, not measured).
+
+## AI Disclosure Statement
+
+**Runtime (the agent itself) — free models only**
+
+| Model | Provider | Role | Plan | Calls / tokens per run (6 interviews) |
+|---|---|---|---|---|
+| [[openai/gpt-oss-120b]] | Groq | Extract evidence (step 2), challenge questions (step 6) | Free tier, no card | [[7]] calls, ≈ [[ ]] tokens (measured from API `usage`) |
+| [[qwen2.5:7b]] | Ollama, local | Same steps, fully offline | Open-weight, free | [[7]] calls, ≈ [[ ]] tokens |
+| — | — | Rules mode: no model | — | 0 |
+
+No paid credits, paid API plans or subscriptions are used at runtime. No API key is stored in the repository, video or exports.
+
+**AI-assisted building (declared)**
+- Claude Code (Anthropic) was used to help write code, tests and documentation. All design decisions and the final review were made by the team.
+- [[Any other tool used.]]
+
+**Pre-existing components:** none (no third-party libraries). Synthetic sample interviews were written for this project.
+
+## Responsible AI
+
+- **Data:** the sample interviews are synthetic. Real interviews contain personal data; Counterpoint keeps them on the user's machine in Ollama mode, and in the hosted demo the analysis runs in the browser. With a cloud free tier, transcripts are sent to that provider — we tell users to remove names first.
+- **Privacy:** no database, no accounts, no analytics. The server keeps nothing after the response.
+- **Known limitations:** English only; rule grading is heuristic; keyword linking in rules mode misreads some sentences; exact-match verification rejects paraphrases; a small sample is still a small sample.
+- **Bias and failure cases:** the model may over-link quotes to the founder's hypotheses (confirmation bias). Mitigations: the prompt requires evidence against; counter-evidence review is mandatory; the "silent in N of M interviews" figure shows what the evidence does not cover; leading questions are flagged so prompted answers are discounted. The tool can still miss evidence that does not match any hypothesis — it lists unlinked quotes separately for that reason.
+- **Not a decision-maker:** the agent never writes the decision, and the memo labels which parts came from the agent.
+
+## Built with
+
+javascript · node.js · groq · ollama · open-weight-models · html · css

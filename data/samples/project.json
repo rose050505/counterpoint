@@ -1,0 +1,65 @@
+{
+  "name": "Invoice reminders for freelance designers (synthetic demo)",
+  "note": "All interviews in this folder are synthetic, written by the team for the demo. No real person is quoted.",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "Freelance designers lose more than 2 hours a month chasing late invoices.",
+      "keywords": [
+        "chase",
+        "chasing",
+        "late",
+        "invoice",
+        "invoices",
+        "reminder",
+        "reminders",
+        "paid",
+        "payment",
+        "hours",
+        "overdue"
+      ],
+      "probe": "the last time a client paid you late"
+    },
+    {
+      "id": "H2",
+      "text": "They already pay for tools or help around invoicing, so they would pay about 10 EUR a month for automated reminders.",
+      "keywords": [
+        "pay",
+        "paid",
+        "subscription",
+        "eur",
+        "€",
+        "accountant",
+        "zapier",
+        "tool",
+        "cost",
+        "price"
+      ],
+      "probe": "the last time you paid for a tool or a person to help with invoices"
+    },
+    {
+      "id": "H3",
+      "text": "Their current workaround (spreadsheets, calendar notes, manual emails) is painful enough that they would switch.",
+      "keywords": [
+        "spreadsheet",
+        "sheet",
+        "calendar",
+        "email",
+        "manual",
+        "workaround",
+        "switch",
+        "automation",
+        "system"
+      ],
+      "probe": "how you kept track of unpaid invoices last month"
+    }
+  ],
+  "interviews": [
+    "01_lea.md",
+    "02_tomasz.md",
+    "03_aiko.md",
+    "04_marco.md",
+    "05_priya.md",
+    "06_jonas.md"
+  ]
+}
