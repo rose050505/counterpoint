@@ -30,7 +30,7 @@ Counterpoint takes interview transcripts (or notes with `Q:` / `A:` lines) and y
 ## How we built it
 
 - Zero-dependency Node.js server and a plain HTML/JS interface; the same `engine/` code runs in Node and in the browser.
-- Free models only, through any OpenAI-compatible endpoint: [[Groq free tier, model X]] for the demo, and Ollama for fully local, open-weight runs. No key at all → a rule-based mode, also available as a static page for judges.
+- Free models only, through any OpenAI-compatible endpoint: Groq's free tier with `openai/gpt-oss-120b` for the demo, and Ollama for fully local, open-weight runs. No key at all → a rule-based mode, also available as a static page for judges.
 - The model proposes; code checks. Quote verification, strength grading, scoring and the checkpoint gate are deterministic code with unit tests.
 - Free tiers rate-limit, so the client respects `retry-after`, and any failed call falls back to the rule extractor for that interview instead of failing the run.
 
@@ -48,7 +48,10 @@ Counterpoint takes interview transcripts (or notes with `Q:` / `A:` lines) and y
 
 ## What we learned
 
-[[2–3 honest lessons after the measured runs, e.g. how often the free model's quotes were rejected, which rules misfired.]]
+- In our first measured run (6 interviews, free tier) the model proposed 36 quotes and all 36 matched the transcripts — but the verification step is what lets us say that, and it costs nothing. [[update after more runs]]
+- The model was better than our rules at finding counter-evidence: two of three hypotheses moved from "leans for" to "mixed" once it surfaced quotes like "I never chase anyone, the platform does it."
+- Checking ids is not enough. One challenge question cited a real evidence id but named the wrong interviewee, so we [[fix applied]].
+- On a free tier the limit that matters is tokens per minute, not requests: a run used about 16K tokens against an 8K/minute limit, so we wait and retry instead of failing.
 
 ## What's next
 
@@ -86,7 +89,7 @@ Method: `docs/TIME_SAVED_PROTOCOL.md`. Estimate: for a founder running two round
 
 | Model | Provider | Role | Plan | Calls / tokens per run (6 interviews) |
 |---|---|---|---|---|
-| [[openai/gpt-oss-120b]] | Groq | Extract evidence (step 2), challenge questions (step 6) | Free tier, no card | [[7]] calls, ≈ [[ ]] tokens (measured from API `usage`) |
+| openai/gpt-oss-120b | Groq | Extract evidence (step 2), challenge questions (step 6) | Free plan (response limits: 1,000 requests/day, 8,000 tokens/min) | 7 calls, 16,266 tokens (5,168 prompt + 11,098 completion), measured from API `usage` on 2026-11-24 [[update after prompt tuning]] |
 | [[qwen2.5:7b]] | Ollama, local | Same steps, fully offline | Open-weight, free | [[7]] calls, ≈ [[ ]] tokens |
 | — | — | Rules mode: no model | — | 0 |
 
