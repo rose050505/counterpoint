@@ -17,13 +17,18 @@ Node.js 20 or newer. No dependencies to install.
 
 ```bash
 npm start            # http://localhost:5180 — rules mode, no key needed
-npm test             # 9 tests
+npm test             # 10 tests
 npm run cli          # analyse data/samples from the terminal → out/report.json
 ```
 
 ### With a free model
 
-Copy `.env.example` to `.env`, fill it in, and start with `node --env-file=.env server.js`.
+Either export `GROQ_API_KEY` in your shell (that alone selects the Groq free tier with `openai/gpt-oss-120b`) and run `npm start`, or copy `.env.example` to `.env`, fill it in, and start with `node --env-file=.env server.js`. `LLM_*` variables take precedence over `GROQ_API_KEY`.
+
+```bash
+export GROQ_API_KEY=<your free key>   # or load it from a file outside the repo
+npm start
+```
 
 | Option | Settings |
 |---|---|

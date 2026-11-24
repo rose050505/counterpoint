@@ -8,6 +8,14 @@ test('no key and a remote URL → rules mode (null)', () => {
   assert.equal(llmFromEnv({}), null);
 });
 
+test('GROQ_API_KEY alone selects the Groq free tier; LLM_* overrides it', () => {
+  const g = llmFromEnv({ GROQ_API_KEY: 'test-key' });
+  assert.ok(g);
+  assert.equal(g.model, 'openai/gpt-oss-120b');
+  const o = llmFromEnv({ GROQ_API_KEY: 'test-key', LLM_BASE_URL: 'http://localhost:11434/v1', LLM_MODEL: 'qwen2.5:7b' });
+  assert.equal(o.model, 'qwen2.5:7b');
+});
+
 test('OpenAI-compatible call: retries once after 429, returns text and usage', async () => {
   let hits = 0;
   let body = null;

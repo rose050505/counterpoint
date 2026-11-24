@@ -4,10 +4,15 @@
 //   OpenRouter ":free"   LLM_BASE_URL=https://openrouter.ai/api/v1     LLM_MODEL=<model>:free
 // Equal Access AI Policy: only free tiers or open-weight models. No key → rules mode.
 
+// Shortcut: GROQ_API_KEY alone (e.g. loaded from a secrets file into the environment)
+// selects the Groq free tier with its default model. LLM_* variables win when set.
+export const GROQ_DEFAULTS = { base: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-120b' };
+
 export function llmFromEnv(env = process.env) {
-  const base = (env.LLM_BASE_URL || '').replace(/\/+$/, '');
-  const key = env.LLM_API_KEY || '';
-  const model = env.LLM_MODEL || '';
+  const groq = !env.LLM_BASE_URL && !!env.GROQ_API_KEY;
+  const base = (env.LLM_BASE_URL || (groq ? GROQ_DEFAULTS.base : '')).replace(/\/+$/, '');
+  const key = env.LLM_API_KEY || (groq ? env.GROQ_API_KEY : '');
+  const model = env.LLM_MODEL || (groq ? GROQ_DEFAULTS.model : '');
   const local = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/.test(base);
   if (!base || !model || (!key && !local)) return null;
   const timeoutMs = Number(env.LLM_TIMEOUT_MS || 60000);
