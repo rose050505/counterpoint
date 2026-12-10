@@ -72,19 +72,18 @@ The memo cannot be generated until both checkpoints are complete; this is enforc
 
 ## Time-Saved Report
 
-Task: synthesise 6 interviews against 3 hypotheses and reach a decision with supporting and contradicting quotes.
-
-We want to be straight about what we measured and what we did not.
+Task: synthesise 6 interviews against 3 hypotheses and reach a decision with supporting and contradicting quotes (`docs/TIME_SAVED_PROTOCOL.md`).
 
 | | Measured? | Result |
 |---|---|---|
-| Agent analysis, free model (Groq free tier, 6 interviews) | Yes, 2 runs | 59 s (2026-11-24) and 57 s (2026-12-10); 7 calls each, 0 failed |
+| **Manual baseline** — same 6 synthetic interviews and 3 hypotheses, by hand (read → copy quotes for and against into a sheet → decide → 5-line memo), no AI | Yes, **1 person, 1 run** | **67 min** in total |
+| Agent analysis, free model (Groq free tier) — replaces reading, extracting and tagging | Yes, 2 runs | 59 s (2026-11-24) and 57 s (2026-12-10); 7 calls each, 0 failed; 34–36 verified quotes tagged by hypothesis, stance and strength, plus 9 challenge questions |
 | Agent analysis, rules mode (no model) | Yes | about 10 ms |
-| What the agent produces in that time | Yes | 34–36 verified quotes, each tagged with hypothesis, stance and strength, plus 9 challenge questions |
-| Manual baseline (same 6 interviews by hand) | **No** | We planned a timed manual run by a team member (`docs/TIME_SAVED_PROTOCOL.md`) and did not complete it before the deadline. |
-| Founder review + decision time with the tool | **No** (not with a real user) | The app logs it per session (`load + analysis`, `human review`, `decision`) in the downloadable session log, so a user can measure it. |
+| Founder review + decision with the tool | **No** (not with a real user) | The app logs it per session (`load + analysis`, `human review`, `decision`) in the downloadable session log |
 
-So we do not claim a "before vs after" number. What we can say: the agent turns the extraction and tagging step — rereading six transcripts and sorting every relevant sentence by hypothesis and stance — into about a minute on a free tier, and the founder's time goes to the part that needs a person: reviewing the strongest evidence on both sides and writing the decision. The protocol to measure the full before/after is in the repository.
+**What this shows, and what it does not.** By hand, the whole task took 67 minutes. With Counterpoint, the reading-and-tagging part becomes about one minute of machine time; the founder's time then goes to reviewing the must-review evidence (at least the strongest quote for and against each hypothesis) and writing the decision. We did not time that part with a real user, so we do not claim a final "after" number: the saving is 67 min minus (1 min + review and decision time).
+
+**Limits of the baseline.** One measurer, one run, self-timed; we only have the total, not the per-step times the protocol asks for, and we did not compare the measurer's quote sheet with the agent's evidence (missed or extra counter-evidence). The measurer is a team member who did not write the sample interviews, as the protocol requires; the interviews are synthetic and cleaner than real notes, which probably makes the manual time shorter than with real transcripts.
 
 ## AI Disclosure Statement
 
