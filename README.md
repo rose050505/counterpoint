@@ -4,6 +4,8 @@
 
 AI Agents for Founders Challenge — HETIC 2026.
 
+**Try it (no key, no install):** https://counterpoint-hetic.vercel.app — the static build runs the rules mode in your browser. Click *Load synthetic sample*, then *Analyze interviews*.
+
 - Every quote is checked word for word against the transcript; invented quotes are rejected and shown.
 - Quote strength follows visible rules: past behaviour is strong, opinions and "would you" answers are weak, compliments count for nothing, answers to leading questions are flagged.
 - Two human checkpoints: review the strongest evidence for **and** against each hypothesis, then write your own decision. The memo is locked until both are done.
