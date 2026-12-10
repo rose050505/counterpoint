@@ -48,7 +48,7 @@ Counterpoint takes interview transcripts (or notes with `Q:` / `A:` lines) and y
 
 ## What we learned
 
-- In two measured runs (6 interviews, free tier, 2026-11-24 and 2026-12-10) the model proposed 36 and 34 quotes, and every one matched the transcripts word for word. The verification step is what lets us say that, and it costs nothing.
+- Free models do not always quote exactly. In four runs on the same 6 interviews (free tier, 2026-11-24 and 2026-12-10), the number of proposed quotes that were not word for word in the transcript was 0, 0, 1 and **13** (the run in our demo video, where 22 were verified). Without the verification step, those would have reached the founder as evidence. It costs nothing and it is in code, not in the prompt.
 - The model was better than our rules at finding counter-evidence: in run 1, two of three hypotheses moved from "leans for" to "mixed" once it surfaced quotes like "I never chase anyone, the platform does it."
 - Checking ids is not enough. One challenge question cited a real evidence id but named the wrong interviewee. The id check passed; the name was wrong. This is still open: the next fix is to ask the model for ids only and let code add the names.
 - On a free tier the limit that matters is tokens per minute, not requests: a run used about 16K tokens against an 8K/minute limit, so we wait and retry instead of failing.
@@ -77,7 +77,7 @@ Task: synthesise 6 interviews against 3 hypotheses and reach a decision with sup
 | | Measured? | Result |
 |---|---|---|
 | **Manual baseline** — same 6 synthetic interviews and 3 hypotheses, by hand (read → copy quotes for and against into a sheet → decide → 5-line memo), no AI | Yes, **1 person, 1 run** | **67 min** in total |
-| Agent analysis, free model (Groq free tier) — replaces reading, extracting and tagging | Yes, 2 runs | 59 s (2026-11-24) and 57 s (2026-12-10); 7 calls each, 0 failed; 34–36 verified quotes tagged by hypothesis, stance and strength, plus 9 challenge questions |
+| Agent analysis, free model (Groq free tier) — replaces reading, extracting and tagging | Yes, 4 runs | 57–72 s (59, 57, 72, 67 s); 7 calls each, 0 failed; 22–36 verified quotes tagged by hypothesis, stance and strength, plus 9–12 challenge questions |
 | Agent analysis, rules mode (no model) | Yes | about 10 ms |
 | Founder review + decision with the tool | **No** (not with a real user) | The app logs it per session (`load + analysis`, `human review`, `decision`) in the downloadable session log |
 
@@ -91,7 +91,7 @@ Task: synthesise 6 interviews against 3 hypotheses and reach a decision with sup
 
 | Model | Provider | Role | Plan | Calls / tokens per run (6 interviews) |
 |---|---|---|---|---|
-| openai/gpt-oss-120b | Groq | Extract evidence, write challenge questions | Free plan (response limits: 1,000 requests/day, 8,000 tokens/min) | 7 calls per run. Measured from API `usage`: 16,266 tokens on 2026-11-24 (5,168 prompt + 11,098 completion, incl. reasoning) and 15,823 tokens on 2026-12-10 |
+| openai/gpt-oss-120b | Groq | Extract evidence, write challenge questions | Free plan (response limits: 1,000 requests/day, 8,000 tokens/min) | 7 calls per run. Measured from API `usage` in 4 runs: 15,823–16,266 tokens (run 1 on 2026-11-24: 5,168 prompt + 11,098 completion, incl. reasoning) |
 | Any open-weight model, e.g. qwen2.5:7b | Ollama, local | Same steps, fully offline | Open-weight, free | Supported (same OpenAI-compatible client) but not measured by us: we had no Ollama install on our machine |
 | — | — | Rules mode: no model | — | 0 |
 

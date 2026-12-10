@@ -48,6 +48,21 @@ Same input and model, run through the web UI (`npm start` with `GROQ_API_KEY`), 
 
 Model output varies between runs: H2 moved from leans-for (run 1) to mixed, mostly because Marco's 90 EUR/month accountant (E18 in this run) was read as counter-evidence (they already pay a person, so they would not need a tool).
 
+## Runs 3 and 4 — demo video takes (2026-12-10)
+
+Same input, model and code, through the web UI. Run 4 is the one in the demo video.
+
+| | Run 3 | Run 4 (video) |
+|---|---|---|
+| Model calls | 7, 0 failed | 7, 0 failed |
+| Tokens | 15,998 | 15,964 |
+| Analysis time (server) | 72 s | 67 s |
+| Claims proposed (trace) → verified / rejected | 36 → 33 / **1** | 36 → 22 / **13** |
+| Balance | H1 mixed, H2 mixed, H3 insufficient | H1 mixed, H2 leans-for, H3 insufficient |
+| Challenge questions | 11 | 12 |
+
+The rejection rate varies a lot between runs of the same model on the same input (0, 0, 1, 13 rejected). The rejected text is listed to the founder as "not found in the transcript" and never becomes evidence. We did not record which 13 were rejected in run 4; a likely cause is that the model shortened or merged sentences (we ask for exact quotes). This is the strongest argument for keeping verification in code, and a reason to tune the extraction prompt next.
+
 ### To try next (prompt tuning)
 
 - Ask for ids only in challenge questions (no names), or check names against the cited evidence.
