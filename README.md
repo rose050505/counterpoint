@@ -11,7 +11,9 @@ AI Agents for Founders Challenge — HETIC 2026.
 - Two human checkpoints: review the strongest evidence for **and** against each hypothesis, then write your own decision. The memo is locked until both are done.
 - Free models only (Groq free tier or a local Ollama model), or no model at all.
 
-Design: [docs/DESIGN.md](docs/DESIGN.md) · Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+Design: [docs/DESIGN.md](docs/DESIGN.md) · Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ([image](docs/architecture.png)) · Measured runs: [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md)
+
+![Architecture](docs/architecture.png)
 
 ## Run it
 

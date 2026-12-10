@@ -33,6 +33,21 @@ Errors seen:
 - "A tool would not replace her" (E23) was graded *noise*; it is real counter-evidence for H3.
 - Quotes are whole answers rather than the key sentence, which makes review cards longer.
 
+## Run 2 — same setup, recorded for the demo video (2026-12-10)
+
+Same input and model, run through the web UI (`npm start` with `GROQ_API_KEY`), no code or prompt changes since run 1.
+
+| | Groq free tier |
+|---|---|
+| Model calls | 7 (6 extract + 1 challenge), 0 failed |
+| Tokens | 15,823 |
+| Wall time | 57 s |
+| Quotes proposed → verified | 34 → **34 (0 rejected)** |
+| Balance | H1 mixed, H2 mixed, H3 mixed |
+| Challenge questions | 9 (3 rule-based + 6 from the model) |
+
+Model output varies between runs: H2 moved from leans-for (run 1) to mixed, mostly because Marco's 90 EUR/month accountant (E18 in this run) was read as counter-evidence (they already pay a person, so they would not need a tool).
+
 ### To try next (prompt tuning)
 
 - Ask for ids only in challenge questions (no names), or check names against the cited evidence.

@@ -1,11 +1,11 @@
 # Devpost submission draft — Counterpoint
 
-> Fill the `[[…]]` placeholders after the measured runs. Everything else is ready to paste.
+> Final text for Devpost (2026-12-10). Only the YouTube link is pending.
 
 **Name:** Counterpoint
 **Tagline (≤ 200 chars):** A customer-discovery agent that turns interview notes into verified evidence, puts the counter-evidence in front of you, and leaves the decision to you.
 
-**Links:** Demo video [[YouTube]] · Try it, no key needed [[static URL]] · Code [[GitHub URL]] · Architecture `docs/ARCHITECTURE.md`
+**Links:** Demo video [[YouTube]] · Try it, no key needed: https://counterpoint-hetic.vercel.app (rules mode in your browser; the free-model mode runs locally with your own free Groq key or Ollama, see the README) · Code: https://github.com/rose050505/counterpoint · Architecture: `docs/architecture.png` (source `docs/ARCHITECTURE.md`)
 
 ---
 
@@ -48,9 +48,9 @@ Counterpoint takes interview transcripts (or notes with `Q:` / `A:` lines) and y
 
 ## What we learned
 
-- In our first measured run (6 interviews, free tier) the model proposed 36 quotes and all 36 matched the transcripts — but the verification step is what lets us say that, and it costs nothing. [[update after more runs]]
+- In two measured runs (6 interviews, free tier, 2026-11-24 and 2026-12-10) the model proposed 36 and 34 quotes, and every one matched the transcripts word for word. The verification step is what lets us say that, and it costs nothing.
 - The model was better than our rules at finding counter-evidence: two of three hypotheses moved from "leans for" to "mixed" once it surfaced quotes like "I never chase anyone, the platform does it."
-- Checking ids is not enough. One challenge question cited a real evidence id but named the wrong interviewee, so we [[fix applied]].
+- Checking ids is not enough. One challenge question cited a real evidence id but named the wrong interviewee. The id check passed; the name was wrong. This is still open: the next fix is to ask the model for ids only and let code add the names.
 - On a free tier the limit that matters is tokens per minute, not requests: a run used about 16K tokens against an 8K/minute limit, so we wait and retry instead of failing.
 
 ## What's next
@@ -74,14 +74,17 @@ The memo cannot be generated until both checkpoints are complete; this is enforc
 
 Task: synthesise 6 interviews against 3 hypotheses and reach a decision with supporting and contradicting quotes.
 
-| | Before (manual, measured) | After (Counterpoint, measured) |
-|---|---|---|
-| Read + extract + tag | [[ ]] min | [[ ]] min (analysis) + [[ ]] min (review) |
-| Decide + write memo | [[ ]] min | [[ ]] min |
-| **Total** | **[[ ]] min** | **[[ ]] min** |
-| Counter-evidence quotes found | [[ ]] | [[ ]] |
+We want to be straight about what we measured and what we did not.
 
-Method: `docs/TIME_SAVED_PROTOCOL.md`. Estimate: for a founder running two rounds of ~10 interviews a month, ≈ [[ ]] hours saved a month (estimate, not measured).
+| | Measured? | Result |
+|---|---|---|
+| Agent analysis, free model (Groq free tier, 6 interviews) | Yes, 2 runs | 59 s (2026-11-24) and 57 s (2026-12-10); 7 calls each, 0 failed |
+| Agent analysis, rules mode (no model) | Yes | about 10 ms |
+| What the agent produces in that time | Yes | 34–39 verified quotes, each tagged with hypothesis, stance and strength, plus 9 challenge questions |
+| Manual baseline (same 6 interviews by hand) | **No** | We planned a timed manual run by a team member (`docs/TIME_SAVED_PROTOCOL.md`) and did not complete it before the deadline. |
+| Founder review + decision time with the tool | **No** (not with a real user) | The app logs it per session (`load + analysis`, `human review`, `decision`) in the downloadable session log, so a user can measure it. |
+
+So we do not claim a "before vs after" number. What we can say: the agent turns the extraction and tagging step — rereading six transcripts and sorting every relevant sentence by hypothesis and stance — into about a minute on a free tier, and the founder's time goes to the part that needs a person: reviewing the strongest evidence on both sides and writing the decision. The protocol to measure the full before/after is in the repository.
 
 ## AI Disclosure Statement
 
@@ -89,15 +92,16 @@ Method: `docs/TIME_SAVED_PROTOCOL.md`. Estimate: for a founder running two round
 
 | Model | Provider | Role | Plan | Calls / tokens per run (6 interviews) |
 |---|---|---|---|---|
-| openai/gpt-oss-120b | Groq | Extract evidence (step 2), challenge questions (step 6) | Free plan (response limits: 1,000 requests/day, 8,000 tokens/min) | 7 calls, 16,266 tokens (5,168 prompt + 11,098 completion), measured from API `usage` on 2026-11-24 [[update after prompt tuning]] |
-| [[qwen2.5:7b]] | Ollama, local | Same steps, fully offline | Open-weight, free | [[7]] calls, ≈ [[ ]] tokens |
+| openai/gpt-oss-120b | Groq | Extract evidence (step 2), challenge questions (step 6) | Free plan (response limits: 1,000 requests/day, 8,000 tokens/min) | 7 calls per run. Measured from API `usage`: 16,266 tokens on 2026-11-24 (5,168 prompt + 11,098 completion, incl. reasoning) and 15,823 tokens on 2026-12-10 |
+| Any open-weight model, e.g. qwen2.5:7b | Ollama, local | Same steps, fully offline | Open-weight, free | Supported (same OpenAI-compatible client) but not measured by us: we had no Ollama install on our machine |
 | — | — | Rules mode: no model | — | 0 |
 
 No paid credits, paid API plans or subscriptions are used at runtime. No API key is stored in the repository, video or exports.
 
 **AI-assisted building (declared)**
 - Claude Code (Anthropic) was used to help write code, tests and documentation. All design decisions and the final review were made by the team.
-- [[Any other tool used.]]
+- Claude Code was also used to script the demo recording (Playwright, ffmpeg captions) and to render the architecture diagram (Mermaid). The English captions were drafted with Claude Code and checked by the team; there is no voice-over.
+- No AI-generated images, audio or synthetic voices are used.
 
 **Pre-existing components:** none (no third-party libraries). Synthetic sample interviews were written for this project.
 
