@@ -1,19 +1,28 @@
 # Devpost submission draft — Counterpoint
 
-> Final text for Devpost (2026-12-10). Only the YouTube link is pending.
+> Text on Devpost. Submitted 2026-12-12; this version (2026-12-13) adds the summary for judges, the challenge-name fix and run 5, and a more precise AI-assisted building note.
 
 **Name:** Counterpoint
 **Tagline (≤ 200 chars):** A customer-discovery agent that turns interview notes into verified evidence, puts the counter-evidence in front of you, and leaves the decision to you.
 
-**Links:** Demo video [[YouTube]] · Try it, no key needed: https://counterpoint-hetic.vercel.app (rules mode in your browser; the free-model mode runs locally with your own free Groq key or Ollama, see the README) · Code: https://github.com/rose050505/counterpoint · Architecture: `docs/architecture.png` (source `docs/ARCHITECTURE.md`)
+**Links:** Demo video https://youtu.be/Lan8itxG7e8 · Try it, no key needed: https://counterpoint-hetic.vercel.app (rules mode in your browser; the free-model mode runs locally with your own free Groq key or Ollama, see the README) · Code: https://github.com/rose050505/counterpoint · Architecture: https://github.com/rose050505/counterpoint/blob/main/docs/architecture.png
+
+---
+
+## In 30 seconds
+
+- **Task:** turn 6 customer interviews into a decision on 3 hypotheses. **By hand: 67 min** (measured, 1 person). **Agent: about 1 min** of reading, quoting and tagging on Groq's free tier (5 measured runs, 7 calls and ~16K tokens each), then the founder's review and decision.
+- **Trust:** every quote is checked word for word in code; in our runs 0 to 13 proposed quotes per run were not in the transcript and were rejected before the founder saw them.
+- **Human judgment:** the memo stays locked until the founder has reviewed the strongest evidence *for and against* each hypothesis and written the decision in their own words.
+- **Free and reusable:** no dependencies, no key needed to try it (https://counterpoint-hetic.vercel.app), free tier or local Ollama for the model mode.
 
 ---
 
 ## Inspiration
 
-Every founder course says "talk to your customers". We did, for our own projects, and the hard part came after: six transcripts, three hypotheses, and a deadline to decide. We copied quotes into a spreadsheet for an evening, and still made the classic mistake: we counted "that sounds like a great idea!" as validation and forgot the person who said "honestly, I never chase anyone".
+Every founder course says "talk to your customers". The part nobody teaches is what comes after: a pile of transcripts, a few hypotheses, and a deadline to decide. Done by hand, it means copying quotes into a spreadsheet — our teammate needed 67 minutes for six short synthetic interviews — and it is easy to make the classic mistake: count "that sounds like a great idea!" as validation and forget the person who said "honestly, I never chase anyone".
 
-AI summaries did not help. They were fluent, they agreed with us, and some quotes in them did not exist. We wanted an agent that does the tedious part — finding and sorting evidence — and makes the thinking part harder to skip.
+Asking a chatbot for a summary is faster but worse: summaries are fluent, tend to agree with the founder, and can contain quotes nobody said (in our own runs, a free model proposed up to 13 quotes per run that were not in the transcript). We wanted an agent that does the tedious part — finding and sorting evidence — and makes the thinking part harder to skip.
 
 ## What it does
 
@@ -48,9 +57,9 @@ Counterpoint takes interview transcripts (or notes with `Q:` / `A:` lines) and y
 
 ## What we learned
 
-- Free models do not always quote exactly. In four runs on the same 6 interviews (free tier, 2026-11-24 and 2026-12-10), the number of proposed quotes that were not word for word in the transcript was 0, 0, 1 and **13** (the run in our demo video, where 22 were verified). Without the verification step, those would have reached the founder as evidence. It costs nothing and it is in code, not in the prompt.
+- Free models do not always quote exactly. In five runs on the same 6 interviews (free tier, 2026-11-24 to 2026-12-13), the number of proposed quotes that were not word for word in the transcript was 0, 0, 1, **13** (the run in our demo video, where 22 were verified) and 11. Without the verification step, those would have reached the founder as evidence. It costs nothing and it is in code, not in the prompt.
 - The model was better than our rules at finding counter-evidence: in run 1, two of three hypotheses moved from "leans for" to "mixed" once it surfaced quotes like "I never chase anyone, the platform does it."
-- Checking ids is not enough. One challenge question cited a real evidence id but named the wrong interviewee. The id check passed; the name was wrong. This is still open: the next fix is to ask the model for ids only and let code add the names.
+- Checking ids is not enough. One challenge question cited a real evidence id but named the wrong interviewee. The id check passed; the name was wrong. Fixed after the video (2026-12-13): the model is now asked for ids only, and code drops any challenge that names an interviewee who did not say one of the cited quotes (unit-tested; in run 5, 6 of 6 model challenges passed and none named anyone).
 - On a free tier the limit that matters is tokens per minute, not requests: a run used about 16K tokens against an 8K/minute limit, so we wait and retry instead of failing.
 
 ## What's next
@@ -77,7 +86,7 @@ Task: synthesise 6 interviews against 3 hypotheses and reach a decision with sup
 | | Measured? | Result |
 |---|---|---|
 | **Manual baseline** — same 6 synthetic interviews and 3 hypotheses, by hand (read → copy quotes for and against into a sheet → decide → 5-line memo), no AI | Yes, **1 person, 1 run** | **67 min** in total |
-| Agent analysis, free model (Groq free tier) — replaces reading, extracting and tagging | Yes, 4 runs | 57–72 s (59, 57, 72, 67 s); 7 calls each, 0 failed; 22–36 verified quotes tagged by hypothesis, stance and strength, plus 9–12 challenge questions |
+| Agent analysis, free model (Groq free tier) — replaces reading, extracting and tagging | Yes, 5 runs | 57–72 s (59, 57, 72, 67, 66 s); 7 calls each, 0 failed; 22–36 verified quotes tagged by hypothesis, stance and strength, plus 8–12 challenge questions |
 | Agent analysis, rules mode (no model) | Yes | about 10 ms |
 | Founder review + decision with the tool | **No** (not with a real user) | The app logs it per session (`load + analysis`, `human review`, `decision`) in the downloadable session log |
 
@@ -91,14 +100,14 @@ Task: synthesise 6 interviews against 3 hypotheses and reach a decision with sup
 
 | Model | Provider | Role | Plan | Calls / tokens per run (6 interviews) |
 |---|---|---|---|---|
-| openai/gpt-oss-120b | Groq | Extract evidence, write challenge questions | Free plan (response limits: 1,000 requests/day, 8,000 tokens/min) | 7 calls per run. Measured from API `usage` in 4 runs: 15,823–16,266 tokens (run 1 on 2026-11-24: 5,168 prompt + 11,098 completion, incl. reasoning) |
+| openai/gpt-oss-120b | Groq | Extract evidence, write challenge questions | Free plan (response limits: 1,000 requests/day, 8,000 tokens/min) | 7 calls per run. Measured from API `usage` in 5 runs: 15,531–16,266 tokens (run 1 on 2026-11-24: 5,168 prompt + 11,098 completion, incl. reasoning) |
 | Any open-weight model, e.g. qwen2.5:7b | Ollama, local | Same steps, fully offline | Open-weight, free | Supported (same OpenAI-compatible client) but not measured by us: we had no Ollama install on our machine |
 | — | — | Rules mode: no model | — | 0 |
 
 No paid credits, paid API plans or subscriptions are used at runtime. No API key is stored in the repository, video or exports.
 
 **AI-assisted building (declared)**
-- Claude Code (Anthropic) was used to help write code, tests and documentation. All design decisions and the final review were made by the team.
+- Claude Code (Anthropic) wrote most of the code, tests and documentation under the team's direction. The team chose the problem and the approach, checked the results, did the manual baseline measurement and made the submission decisions; the free-model runs were scripted and run with Claude Code.
 - Claude Code was also used to script the demo recording (Playwright, ffmpeg captions) and to render the architecture diagram (Mermaid). The English captions were drafted with Claude Code and checked by the team; there is no voice-over.
 - No AI-generated images, audio or synthetic voices are used.
 

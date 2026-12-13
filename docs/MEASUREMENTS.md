@@ -63,9 +63,24 @@ Same input, model and code, through the web UI. Run 4 is the one in the demo vid
 
 The rejection rate varies a lot between runs of the same model on the same input (0, 0, 1, 13 rejected). The rejected text is listed to the founder as "not found in the transcript" and never becomes evidence. We did not record which 13 were rejected in run 4; a likely cause is that the model shortened or merged sentences (we ask for exact quotes). This is the strongest argument for keeping verification in code, and a reason to tune the extraction prompt next.
 
+## Run 5 — after the challenge-name fix (2026-12-13)
+
+Same input and model, through the CLI (`node scripts/cli.js`). One change since run 4: the challenge prompt now asks for evidence ids only (no interviewee names), and code drops any model challenge that names an interviewee who did not say one of the cited quotes (`engine/pipeline.js`, unit test in `tests/engine.test.js`).
+
+| | Run 5 |
+|---|---|
+| Model calls | 7, 0 failed |
+| Tokens | 15,531 (4,881 prompt + 10,650 completion) |
+| Analysis time | 66 s |
+| Claims proposed → verified / rejected | 36 → 25 / **11** |
+| Balance | H1 mixed, H2 leans-for, H3 leans-for |
+| Challenge questions | 8 (2 rule-based + 6 from the model); 6 of 6 model challenges kept, none named an interviewee |
+
+Rejections stay high in some runs (0, 0, 1, 13, 11 across runs 1–5). They never become evidence, but they mean fewer usable quotes per run; tuning the extraction prompt is the next step.
+
 ### To try next (prompt tuning)
 
-- Ask for ids only in challenge questions (no names), or check names against the cited evidence.
+- ~~Ask for ids only in challenge questions (no names), or check names against the cited evidence.~~ Done in run 5 (both).
 - Lower reasoning effort for the extract step to cut tokens and time; compare quality.
 - Ask for the shortest quote that carries the claim.
 - Review the grading rule that made E23 *noise*.

@@ -4,6 +4,8 @@
 
 AI Agents for Founders Challenge — HETIC 2026.
 
+**Demo video (2 min):** https://youtu.be/Lan8itxG7e8 · **Devpost:** https://devpost.com/software/counterpoint-clf893
+
 **Try it (no key, no install):** https://counterpoint-hetic.vercel.app — the static build runs the rules mode in your browser. Click *Load synthetic sample*, then *Analyze interviews*.
 
 - Every quote is checked word for word against the transcript; invented quotes are rejected and shown.
@@ -21,7 +23,7 @@ Node.js 20 or newer. No dependencies to install.
 
 ```bash
 npm start            # http://localhost:5180 — rules mode, no key needed
-npm test             # 10 tests
+npm test             # 11 tests
 npm run cli          # analyse data/samples from the terminal → out/report.json
 ```
 

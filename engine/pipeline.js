@@ -124,16 +124,26 @@ export async function analyze(input, opts = {}) {
       const res = await opts.complete({ system: CHALLENGE_SYSTEM, user: challengeUser(hypotheses, evidence), json: true });
       usage.calls++;
       addUsage(usage, res.usage);
-      const ids = new Set(evidence.map((e) => e.id));
+      const byId = new Map(evidence.map((e) => [e.id, e]));
+      const names = interviewNames(ivIds);
       const list = parseJson(res.text).challenges || [];
       let kept = 0;
+      let wrongName = 0;
       for (const c of list) {
-        const cites = (Array.isArray(c.evidence) ? c.evidence : []).filter((id) => ids.has(id));
+        const cites = (Array.isArray(c.evidence) ? c.evidence : []).filter((id) => byId.has(id));
         if (!cites.length || !c.question || !hIds.has(c.hypothesis)) continue; // must cite real evidence
-        challenges.push({ hypothesis: c.hypothesis, question: String(c.question).slice(0, 400), evidence: cites, source: 'model' });
+        const question = String(c.question).slice(0, 400);
+        // An id can be right while the name next to it is wrong (seen in run 1):
+        // a named interviewee must be the speaker of one of the cited quotes.
+        const cited = new Set(cites.map((id) => byId.get(id).interviewId));
+        if (names.some(([ivId, name]) => !cited.has(ivId) && new RegExp(`\\b${name}\\b`).test(question))) {
+          wrongName++;
+          continue;
+        }
+        challenges.push({ hypothesis: c.hypothesis, question, evidence: cites, source: 'model' });
         kept++;
       }
-      modelNote = `, model added ${kept} of ${list.length}`;
+      modelNote = `, model added ${kept} of ${list.length}${wrongName ? ` (${wrongName} dropped: named someone who is not in the cited evidence)` : ''}`;
     } catch (err) {
       usage.failedCalls++;
       modelNote = ', model challenge failed, rules only';
@@ -225,6 +235,14 @@ function weigh(h, evidence, ivIds, questions) {
     promptedShare: supports.length ? round(prompted.length / supports.length) : 0,
     flaggedQuestions: questions.length,
   };
+}
+
+// "03_aiko" → ["03_aiko", "Aiko"]. Only ids that end in a plain name are checked.
+function interviewNames(ivIds) {
+  return ivIds
+    .map((id) => [id, String(id).replace(/\.[a-z]+$/i, '').replace(/^[\d_\-\s]+/, '')])
+    .filter(([, n]) => /^[a-z]{3,}$/i.test(n))
+    .map(([id, n]) => [id, n[0].toUpperCase() + n.slice(1).toLowerCase()]);
 }
 
 function ruleChallenges(w, h, nInterviews) {

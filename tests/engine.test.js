@@ -91,3 +91,25 @@ test('memo is blocked until the human checkpoint is complete', async () => {
   assert.match(memo, /Not enough evidence/);
   assert.match(memo, /Only one client/);
 });
+
+test('a model challenge that names the wrong interviewee is dropped', async () => {
+  const input = await sample();
+  const aiko = (await analyze(input)).evidence.find((e) => /aiko/.test(e.interviewId));
+  assert.ok(aiko, 'sample has evidence from Aiko');
+  const fake = async ({ system }) => {
+    if (!/sceptical advisor/.test(system)) throw new Error('extract offline'); // extract falls back to rules
+    return {
+      text: JSON.stringify({ challenges: [
+        { hypothesis: 'H1', question: `Marco says it takes five minutes (${aiko.id}). Is that typical?`, evidence: [aiko.id] },
+        { hypothesis: 'H1', question: `Aiko says it takes five minutes (${aiko.id}). Is that typical?`, evidence: [aiko.id] },
+        { hypothesis: 'H1', question: `Is ${aiko.id} typical of designers with larger invoices?`, evidence: [aiko.id] },
+      ] }),
+      usage: {},
+    };
+  };
+  const r = await analyze(input, { complete: fake, model: 'fake' });
+  const model = r.challenges.filter((c) => c.source === 'model');
+  assert.equal(model.length, 2);
+  assert.ok(!model.some((c) => c.question.startsWith('Marco')));
+  assert.ok(r.trace.some((t) => /1 dropped: named someone/.test(t.detail)));
+});
