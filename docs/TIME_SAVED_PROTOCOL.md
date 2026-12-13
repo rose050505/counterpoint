@@ -25,7 +25,7 @@ Judges weight "Business value & time saved" at 25% and ask for a *measured or re
 | Read transcripts / run analysis | | |
 | Extract + tag quotes / review evidence | | |
 | Decide + write memo | | |
-| **Total** | **67** (1 person, 1 run, 2026-12; total only) | analysis ≈ 1 (free tier, 57–59 s); review + decision not measured |
+| **Total** | **67** (1 person, 1 run, 2026-12; total only) | analysis ≈ 1 (free tier, 57–72 s in 5 runs); review + decision not measured |
 | Quotes found per hypothesis (for / against) | | |
 | Leading questions noticed | | |
 

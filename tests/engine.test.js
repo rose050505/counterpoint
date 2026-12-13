@@ -113,3 +113,27 @@ test('a model challenge that names the wrong interviewee is dropped', async () =
   assert.ok(!model.some((c) => c.question.startsWith('Marco')));
   assert.ok(r.trace.some((t) => /1 dropped: named someone/.test(t.detail)));
 });
+
+test('ids that are not names are never used for the name check', async () => {
+  const iv = (id, title, answer) => ({ id, text: `# ${title}\nQ: When did a client last pay late?\nA: ${answer}\n` });
+  const input = {
+    hypotheses: H,
+    interviews: [
+      iv('01_customer', 'Notes from a call', 'Last month a client paid 30 days late and I spent two hours chasing.'),
+      iv('02_léa.md', 'Interview 02 — Léa, designer', 'Last week a client paid late and I spent an hour chasing.'),
+    ],
+  };
+  const first = await analyze(input);
+  const cust = first.evidence.find((e) => e.interviewId === '01_customer');
+  const fake = async ({ system }) => {
+    if (!/sceptical advisor/.test(system)) throw new Error('extract offline');
+    return { text: JSON.stringify({ challenges: [
+      { hypothesis: 'H1', question: `Customer behaviour may differ by segment: is ${cust.id} typical?`, evidence: [cust.id] }, // "customer" is not a name
+      { hypothesis: 'H1', question: `Lea says this happens often (${cust.id}). Is that typical?`, evidence: [cust.id] }, // wrong person, accent dropped
+    ] }), usage: {} };
+  };
+  const r = await analyze(input, { complete: fake, model: 'fake' });
+  const model = r.challenges.filter((c) => c.source === 'model');
+  assert.equal(model.length, 1);
+  assert.match(model[0].question, /^Customer/);
+});

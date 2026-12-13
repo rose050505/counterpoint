@@ -23,7 +23,7 @@ Node.js 20 or newer. No dependencies to install.
 
 ```bash
 npm start            # http://localhost:5180 — rules mode, no key needed
-npm test             # 11 tests
+npm test             # 12 tests
 npm run cli          # analyse data/samples from the terminal → out/report.json
 ```
 

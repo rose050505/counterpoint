@@ -1,6 +1,6 @@
 # Devpost submission draft — Counterpoint
 
-> Text on Devpost. Submitted 2026-12-12; this version (2026-12-13) adds the summary for judges, the challenge-name fix and run 5, and a more precise AI-assisted building note.
+> (Internal note, do not paste.) Text on Devpost. Submitted 2026-12-12; this version (2026-12-13) adds the summary for judges, the challenge-name fix and run 5, and a more precise AI-assisted building note.
 
 **Name:** Counterpoint
 **Tagline (≤ 200 chars):** A customer-discovery agent that turns interview notes into verified evidence, puts the counter-evidence in front of you, and leaves the decision to you.
@@ -12,7 +12,7 @@
 ## In 30 seconds
 
 - **Task:** turn 6 customer interviews into a decision on 3 hypotheses. **By hand: 67 min** (measured, 1 person). **Agent: about 1 min** of reading, quoting and tagging on Groq's free tier (5 measured runs, 7 calls and ~16K tokens each), then the founder's review and decision.
-- **Trust:** every quote is checked word for word in code; in our runs 0 to 13 proposed quotes per run were not in the transcript and were rejected before the founder saw them.
+- **Trust:** every quote is checked word for word in code; in our runs, 0 to 13 proposed quotes per run were not in the transcript as written; they are listed to the founder as "not found in the transcript" and never count as evidence.
 - **Human judgment:** the memo stays locked until the founder has reviewed the strongest evidence *for and against* each hypothesis and written the decision in their own words.
 - **Free and reusable:** no dependencies, no key needed to try it (https://counterpoint-hetic.vercel.app), free tier or local Ollama for the model mode.
 
@@ -22,7 +22,7 @@
 
 Every founder course says "talk to your customers". The part nobody teaches is what comes after: a pile of transcripts, a few hypotheses, and a deadline to decide. Done by hand, it means copying quotes into a spreadsheet — our teammate needed 67 minutes for six short synthetic interviews — and it is easy to make the classic mistake: count "that sounds like a great idea!" as validation and forget the person who said "honestly, I never chase anyone".
 
-Asking a chatbot for a summary is faster but worse: summaries are fluent, tend to agree with the founder, and can contain quotes nobody said (in our own runs, a free model proposed up to 13 quotes per run that were not in the transcript). We wanted an agent that does the tedious part — finding and sorting evidence — and makes the thinking part harder to skip.
+Asking a chatbot for a summary is faster but worse: summaries are fluent, tend to agree with the founder, and their "quotes" are not always what people said (in our own runs, a free model proposed up to 13 quotes per run that were not word for word in the transcript). We wanted an agent that does the tedious part — finding and sorting evidence — and makes the thinking part harder to skip.
 
 ## What it does
 
@@ -45,7 +45,7 @@ Counterpoint takes interview transcripts (or notes with `Q:` / `A:` lines) and y
 
 ## Challenges we ran into
 
-- Models paraphrase "quotes". Exact-match verification against interviewee turns (not the interviewer's) solved trust, at the cost of dropping some useful paraphrases — we show them as rejected rather than hide them.
+- Models paraphrase "quotes". Exact-match verification against interviewee turns (not the interviewer's) solved trust in the quotes, at the cost of dropping some useful paraphrases — we show them as rejected rather than hide them.
 - Deciding how much review is enough. Reviewing 40 quotes is the work we wanted to remove; reviewing none is blind trust. We settled on the strongest quote on each side of each hypothesis, plus a written reason for every challenge.
 - Free-tier rate limits during a multi-step run.
 
@@ -58,7 +58,7 @@ Counterpoint takes interview transcripts (or notes with `Q:` / `A:` lines) and y
 ## What we learned
 
 - Free models do not always quote exactly. In five runs on the same 6 interviews (free tier, 2026-11-24 to 2026-12-13), the number of proposed quotes that were not word for word in the transcript was 0, 0, 1, **13** (the run in our demo video, where 22 were verified) and 11. Without the verification step, those would have reached the founder as evidence. It costs nothing and it is in code, not in the prompt.
-- The model was better than our rules at finding counter-evidence: in run 1, two of three hypotheses moved from "leans for" to "mixed" once it surfaced quotes like "I never chase anyone, the platform does it."
+- In run 1, the model found counter-evidence our rules weighed too lightly: two of three hypotheses moved from "leans for" to "mixed" once it surfaced quotes like "I never chase anyone, the platform does it."
 - Checking ids is not enough. One challenge question cited a real evidence id but named the wrong interviewee. The id check passed; the name was wrong. Fixed after the video (2026-12-13): the model is now asked for ids only, and code drops any challenge that names an interviewee who did not say one of the cited quotes (unit-tested; in run 5, 6 of 6 model challenges passed and none named anyone).
 - On a free tier the limit that matters is tokens per minute, not requests: a run used about 16K tokens against an 8K/minute limit, so we wait and retry instead of failing.
 

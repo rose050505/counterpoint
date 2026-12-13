@@ -125,7 +125,7 @@ export async function analyze(input, opts = {}) {
       usage.calls++;
       addUsage(usage, res.usage);
       const byId = new Map(evidence.map((e) => [e.id, e]));
-      const names = interviewNames(ivIds);
+      const names = interviewNames(parsed);
       const list = parseJson(res.text).challenges || [];
       let kept = 0;
       let wrongName = 0;
@@ -136,7 +136,7 @@ export async function analyze(input, opts = {}) {
         // An id can be right while the name next to it is wrong (seen in run 1):
         // a named interviewee must be the speaker of one of the cited quotes.
         const cited = new Set(cites.map((id) => byId.get(id).interviewId));
-        if (names.some(([ivId, name]) => !cited.has(ivId) && new RegExp(`\\b${name}\\b`).test(question))) {
+        if (names.some(([ivId, name]) => !cited.has(ivId) && new RegExp(`\\b${name}\\b`).test(plain(question)))) {
           wrongName++;
           continue;
         }
@@ -237,12 +237,17 @@ function weigh(h, evidence, ivIds, questions) {
   };
 }
 
-// "03_aiko" → ["03_aiko", "Aiko"]. Only ids that end in a plain name are checked.
-function interviewNames(ivIds) {
-  return ivIds
-    .map((id) => [id, String(id).replace(/\.[a-z]+$/i, '').replace(/^[\d_\-\s]+/, '')])
-    .filter(([, n]) => /^[a-z]{3,}$/i.test(n))
-    .map(([id, n]) => [id, n[0].toUpperCase() + n.slice(1).toLowerCase()]);
+// Interviewee names, from ids like "03_aiko" or "01_léa.md". A name is only
+// used if the interview's own title line also contains it ("Interview 03 — Aiko,
+// …"), so ids such as "notes" or "01_customer" are never treated as names.
+// Accents are ignored on both sides.
+const plain = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function interviewNames(parsed) {
+  return parsed
+    .map(({ iv }) => [iv.id, plain(iv.id).replace(/\.[a-z]+$/i, '').replace(/^[\d_\-\s]+/, '').replace(/[_\-\s]+\d*$/, '')])
+    .filter(([, n]) => /^[a-z]{2,}$/i.test(n))
+    .map(([id, n]) => [id, n[0].toUpperCase() + n.slice(1).toLowerCase()])
+    .filter(([id, name]) => new RegExp(`\\b${name}\\b`).test(plain(parsed.find((p) => p.iv.id === id).iv.title)));
 }
 
 function ruleChallenges(w, h, nInterviews) {

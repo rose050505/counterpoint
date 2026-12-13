@@ -65,7 +65,7 @@ The rejection rate varies a lot between runs of the same model on the same input
 
 ## Run 5 — after the challenge-name fix (2026-12-13)
 
-Same input and model, through the CLI (`node scripts/cli.js`). One change since run 4: the challenge prompt now asks for evidence ids only (no interviewee names), and code drops any model challenge that names an interviewee who did not say one of the cited quotes (`engine/pipeline.js`, unit test in `tests/engine.test.js`).
+Same input and model, through the CLI (`node scripts/cli.js`). One change since run 4: the challenge prompt now asks for evidence ids only (no interviewee names), and code drops any model challenge that names an interviewee who did not say one of the cited quotes (`engine/pipeline.js`, unit tests in `tests/engine.test.js`). A name is only checked when it is in the id and in the interview's title line; names that are also common words (e.g. "Will") can still cause a false drop at the start of a sentence.
 
 | | Run 5 |
 |---|---|
